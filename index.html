@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>🎮 Speed Tap Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================
+       RESET & BASE
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0a1a;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* ============================================
+       START SCREEN – Looks like a fun game
+       ============================================ */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      z-index: 1000;
+      padding: 30px;
+    }
+
+    #start-screen .game-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: floatIcon 2s ease-in-out infinite;
+    }
+
+    #start-screen h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f857a6, #ff5858, #ffc371);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    #start-screen .tagline {
+      font-size: 14px;
+      color: #8888aa;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    #start-screen .start-btn {
+      padding: 16px 60px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #f857a6, #ff5858);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 8px 30px rgba(248, 87, 166, 0.4);
+      transition: transform 0.2s, box-shadow 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    #start-screen .start-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 4px 15px rgba(248, 87, 166, 0.3);
+    }
+
+    #start-screen .features {
+      display: flex;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    #start-screen .feature-item {
+      text-align: center;
+      font-size: 11px;
+      color: #6666aa;
+    }
+
+    #start-screen .feature-item .feat-icon {
+      font-size: 24px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    #start-screen .player-count {
+      margin-top: 24px;
+      font-size: 12px;
+      color: #444466;
+    }
+
+    #start-screen .player-count span {
+      color: #00ff88;
+      font-weight: 600;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ============================================
+       CAMERA INDICATOR (hidden until prank starts)
+       ============================================ */
+    #camera-indicator {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 500;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      color: #ff3333;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    #camera-indicator .rec-dot {
+      width: 10px;
+      height: 10px;
+      background: #ff0000;
+      border-radius: 50%;
+      animation: blink 1s step-end infinite;
+      box-shadow: 0 0 8px #ff0000, 0 0 20px rgba(255, 0, 0, 0.4);
+    }
+
+    /* ============================================
+       MAIN SIMULATION SCREEN (hacker mode)
+       ============================================ */
+    #sim-screen {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      padding: 20px;
+      position: relative;
+      font-family: 'Courier New', 'Lucida Console', monospace;
+      background: #000;
+    }
+
+    /* Scan-line overlay */
+    #sim-screen::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 255, 65, 0.03) 2px,
+        rgba(0, 255, 65, 0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* ============================================
+       WARNING HEADER
+       ============================================ */
+    #warning-header {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff3333;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 24px;
+      animation: warningPulse 0.8s ease-in-out infinite alternate;
+      text-shadow: 0 0 10px #ff0000, 0 0 30px rgba(255, 0, 0, 0.5);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ============================================
+       PROGRESS SECTION
+       ============================================ */
+    #progress-section {
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 24px;
+    }
+
+    #progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    #progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #00ff41, #ff3333);
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.5);
+    }
+
+    #progress-text {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #ff3333;
+      text-shadow: 0 0 15px rgba(255, 51, 51, 0.6);
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ============================================
+       LOG / MESSAGES AREA
+       ============================================ */
+    #log-area {
+      width: 100%;
+      max-width: 340px;
+      min-height: 200px;
+      max-height: 50vh;
+      overflow-y: auto;
+      padding: 12px;
+      border: 1px solid #1a3a1a;
+      border-radius: 4px;
+      background: rgba(0, 20, 0, 0.6);
+      scrollbar-width: none;
+    }
+
+    #log-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .log-line {
+      font-size: 12px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeInLog 0.4s ease forwards;
+      word-break: break-word;
+      font-family: 'Courier New', monospace;
+    }
+
+    .log-line.status { color: #00ff41; }
+    .log-line.warning { color: #ffcc00; }
+    .log-line.danger { color: #ff3333; }
+    .log-line.info { color: #00bfff; }
+
+    .log-line .prefix {
+      color: #666;
+      margin-right: 4px;
+    }
+
+    /* ============================================
+       BOTTOM STATUS BAR
+       ============================================ */
+    #status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 16px;
+      background: rgba(20, 0, 0, 0.95);
+      border-top: 1px solid #330000;
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      color: #ff3333;
+      display: none;
+      justify-content: space-between;
+      z-index: 200;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ============================================
+       GLITCH OVERLAY
+       ============================================ */
+    #glitch-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+    }
+
+    #glitch-overlay.active {
+      animation: glitchFlicker 0.15s ease;
+    }
+
+    /* ============================================
+       FAKE POPUP
+       ============================================ */
+    .fake-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      background: #1a0000;
+      border: 2px solid #ff3333;
+      border-radius: 8px;
+      padding: 24px 20px;
+      z-index: 800;
+      text-align: center;
+      max-width: 300px;
+      width: 85%;
+      opacity: 0;
+      font-family: 'Courier New', monospace;
+      animation: popupIn 0.3s ease forwards;
+      box-shadow: 0 0 40px rgba(255, 0, 0, 0.3), inset 0 0 20px rgba(255, 0, 0, 0.05);
+    }
+
+    .fake-popup h3 {
+      color: #ff3333;
+      font-size: 15px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .fake-popup p {
+      color: #cc0000;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .fake-popup .close-btn {
+      margin-top: 16px;
+      padding: 8px 24px;
+      background: #330000;
+      border: 1px solid #ff3333;
+      color: #ff3333;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* ============================================
+       REVEAL SCREEN
+       ============================================ */
+    #reveal-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      z-index: 2000;
+      padding: 30px;
+    }
+
+    #reveal-screen .reveal-emoji {
+      font-size: 72px;
+      margin-bottom: 20px;
+      animation: bounce 0.6s ease infinite alternate;
+    }
+
+    #reveal-screen .reveal-text {
+      font-size: 22px;
+      font-weight: bold;
+      color: #00ff41;
+      text-align: center;
+      margin-bottom: 12px;
+      font-family: 'Poppins', sans-serif;
+      text-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+      animation: revealGlow 1s ease-in-out infinite alternate;
+    }
+
+    #reveal-screen .reveal-sub {
+      font-size: 30px;
+      color: #ffcc00;
+      text-align: center;
+      margin-bottom: 30px;
+      letter-spacing: 6px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 800;
+      text-shadow: 0 0 20px rgba(255, 204, 0, 0.6);
+    }
+
+    #reveal-screen .reveal-note {
+      font-size: 13px;
+      color: #666;
+      text-align: center;
+      line-height: 1.8;
+      max-width: 280px;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* ============================================
+       ANIMATIONS
+       ============================================ */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.1); opacity: 0.7; }
+    }
+
+    @keyframes warningPulse {
+      from { opacity: 0.6; }
+      to { opacity: 1; }
+    }
+
+    @keyframes fadeInLog {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes glitchFlicker {
+      0% { opacity: 0; background: transparent; }
+      20% { opacity: 1; background: rgba(255, 0, 0, 0.15); }
+      40% { opacity: 0; background: transparent; }
+      60% { opacity: 1; background: rgba(0, 255, 0, 0.1); transform: translateX(-3px); }
+      80% { opacity: 0; background: transparent; transform: translateX(3px); }
+      100% { opacity: 0; background: transparent; transform: translateX(0); }
+    }
+
+    @keyframes popupIn {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-12px); }
+    }
+
+    @keyframes revealGlow {
+      from { text-shadow: 0 0 10px rgba(0, 255, 65, 0.4); }
+      to { text-shadow: 0 0 30px rgba(0, 255, 65, 0.8), 0 0 60px rgba(0, 255, 65, 0.3); }
+    }
+
+    @keyframes matrixRain {
+      0% { transform: translateY(-100%); opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    .matrix-column {
+      position: fixed;
+      top: -50px;
+      font-size: 14px;
+      color: rgba(0, 255, 65, 0.15);
+      writing-mode: vertical-rl;
+      animation: matrixRain linear forwards;
+      pointer-events: none;
+      z-index: 1999;
+      letter-spacing: 8px;
+      font-family: 'Courier New', monospace;
+    }
+
+    /* ============================================
+       LOADING TRANSITION (between game & hack)
+       ============================================ */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #000;
+      z-index: 1500;
+    }
+
+    #loading-screen .loader {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #222;
+      border-top-color: #00ff41;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    #loading-screen p {
+      font-size: 13px;
+      color: #444;
+      font-family: 'Courier New', monospace;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============================================
+       PREVENT CONTEXT MENU visual cue
+       ============================================ */
+    body.prank-active {
+      background: #000 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       START SCREEN – Disguised as a fun game
+       ========================================== -->
+  <div id="start-screen">
+    <div class="game-icon">⚡</div>
+    <h1>Speed Tap Challenge</h1>
+    <p class="tagline">How fast can you really tap? Find out!</p>
+    <button class="start-btn" id="start-btn">🎮 Play Now</button>
+    <div class="features">
+      <div class="feature-item">
+        <span class="feat-icon">🏆</span>
+        Leaderboard
+      </div>
+      <div class="feature-item">
+        <span class="feat-icon">🔥</span>
+        Streaks
+      </div>
+      <div class="feature-item">
+        <span class="feat-icon">🎯</span>
+        Challenges
+      </div>
+    </div>
+    <p class="player-count">🟢 <span id="online-count">2,847</span> players online</p>
+  </div>
+
+  <!-- ==========================================
+       LOADING TRANSITION
+       ========================================== -->
+  <div id="loading-screen">
+    <div class="loader"></div>
+    <p>Loading game assets...</p>
+  </div>
+
+  <!-- ==========================================
+       CAMERA RECORDING INDICATOR
+       ========================================== -->
+  <div id="camera-indicator">
+    <div class="rec-dot"></div>
+    <span>REC &bull; Camera Active</span>
+  </div>
+
+  <!-- ==========================================
+       MAIN SIMULATION SCREEN
+       ========================================== -->
+  <div id="sim-screen">
+    <div id="warning-header">⚠ SYSTEM BREACH DETECTED ⚠</div>
+
+    <div id="progress-section">
+      <div id="progress-bar-container">
+        <div id="progress-bar"></div>
+      </div>
+      <div id="progress-text">0%</div>
+    </div>
+
+    <div id="log-area"></div>
+  </div>
+
+  <!-- ==========================================
+       BOTTOM STATUS BAR
+       ========================================== -->
+  <div id="status-bar">
+    <span id="status-left">IP: 192.168.█.███</span>
+    <span id="status-right">ENCRYPTED TUNNEL ACTIVE</span>
+  </div>
+
+  <!-- ==========================================
+       GLITCH OVERLAY
+       ========================================== -->
+  <div id="glitch-overlay"></div>
+
+  <!-- ==========================================
+       FINAL REVEAL SCREEN
+       ========================================== -->
+  <div id="reveal-screen">
+    <div class="reveal-emoji">😂</div>
+    <div class="reveal-text">KAISA LAGA MERA MAJAK 😈</div>
+    <div class="reveal-sub">APRIL FOOL 🤡</div>
+    <div class="reveal-note">
+      Relax! Nothing happened 😅<br />
+      Your data is completely safe.<br />
+      This was just a prank!<br /><br />
+      🎉 Ab hass bhi do! 🎉
+    </div>
+  </div>
+
+  <script>
+    /* ============================================
+       CONFIGURATION
+       ============================================ */
+    const CONFIG = {
+      popupCount: 5,
+      glitchInterval: 3500,
+      vibrationPattern: [200, 100, 200, 100, 400],
+    };
+
+    /* ============================================
+       DOM REFERENCES
+       ============================================ */
+    const $ = (id) => document.getElementById(id);
+    const startScreen   = $('start-screen');
+    const loadingScreen = $('loading-screen');
+    const simScreen     = $('sim-screen');
+    const cameraInd     = $('camera-indicator');
+    const progressBar   = $('progress-bar');
+    const progressText  = $('progress-text');
+    const logArea       = $('log-area');
+    const statusBar     = $('status-bar');
+    const glitchOverlay = $('glitch-overlay');
+    const revealScreen  = $('reveal-screen');
+
+    /* ============================================
+       STATE
+       ============================================ */
+    let audioCtx = null;
+    let alarmOsc = null;
+    let alarmGain = null;
+    let alarmInterval = null;
+    let glitchTimer = null;
+    let popupsShown = 0;
+    let currentProgress = 0;
+    let prankStarted = false;
+
+    /* ============================================
+       FAKE ONLINE PLAYER COUNT (makes it look real)
+       ============================================ */
+    setInterval(() => {
+      const el = $('online-count');
+      if (el) {
+        const n = 2800 + Math.floor(Math.random() * 200);
+        el.textContent = n.toLocaleString();
+      }
+    }, 3000);
+
+    /* ============================================
+       IMMEDIATELY setup exit prevention
+       Even before prank starts, push history states
+       ============================================ */
+    (function setupBackTrapEarly() {
+      // Push many history states so back button is trapped
+      for (let i = 0; i < 20; i++) {
+        history.pushState({ page: i }, '', '');
+      }
+      window.addEventListener('popstate', (e) => {
+        // Always push back
+        history.pushState({ page: 99 }, '', '');
+        // If prank is active, also trigger a glitch to scare them
+        if (prankStarted) {
+          triggerGlitch();
+          vibrate();
+        }
+      });
+    })();
+
+    /* ============================================
+       ALARM SOUND – Web Audio API synthesized
+       ============================================ */
+    function startAlarm() {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        alarmGain = audioCtx.createGain();
+        alarmGain.gain.value = 0.18;
+        alarmGain.connect(audioCtx.destination);
+
+        let highTone = true;
+        function playTone() {
+          if (alarmOsc) {
+            try { alarmOsc.stop(); } catch (_) {}
+          }
+          alarmOsc = audioCtx.createOscillator();
+          alarmOsc.type = 'sawtooth';
+          alarmOsc.frequency.value = highTone ? 880 : 660;
+          alarmOsc.connect(alarmGain);
+          alarmOsc.start();
+          highTone = !highTone;
+        }
+
+        playTone();
+        alarmInterval = setInterval(playTone, 600);
+      } catch (e) {
+        console.warn('Audio not supported:', e);
+      }
+    }
+
+    function stopAlarm() {
+      if (alarmInterval) clearInterval(alarmInterval);
+      if (alarmOsc) try { alarmOsc.stop(); } catch (_) {}
+      if (audioCtx) try { audioCtx.close(); } catch (_) {}
+      alarmOsc = null;
+      audioCtx = null;
+    }
+
+    /* ============================================
+       FULLSCREEN HELPERS
+       ============================================ */
+    function enterFullscreen() {
+      const el = document.documentElement;
+      const rfs = el.requestFullscreen
+        || el.webkitRequestFullscreen
+        || el.mozRequestFullScreen
+        || el.msRequestFullscreen;
+      if (rfs) rfs.call(el).catch(() => {});
+    }
+
+    function exitFullscreen() {
+      const efs = document.exitFullscreen
+        || document.webkitExitFullscreen
+        || document.mozCancelFullScreen
+        || document.msExitFullscreen;
+      if (efs) try { efs.call(document); } catch (_) {}
+    }
+
+    /* Re-enter fullscreen if they exit during prank */
+    document.addEventListener('fullscreenchange', () => {
+      if (prankStarted && !document.fullscreenElement) {
+        setTimeout(() => {
+          if (prankStarted) enterFullscreen();
+        }, 500);
+      }
+    });
+
+    /* ============================================
+       VIBRATION
+       ============================================ */
+    function vibrate() {
+      if (navigator.vibrate) {
+        navigator.vibrate(CONFIG.vibrationPattern);
+      }
+    }
+
+    function vibrateLoop() {
+      vibrate();
+      return setInterval(vibrate, 1500);
+    }
+
+    /* ============================================
+       BEFOREUNLOAD – Prevent closing/refreshing
+       ============================================ */
+    function setupUnloadWarning() {
+      window.onbeforeunload = (e) => {
+        e.preventDefault();
+        e.returnValue = 'SYSTEM PROCESS RUNNING — DO NOT CLOSE';
+        return 'SYSTEM PROCESS RUNNING — DO NOT CLOSE';
+      };
+    }
+
+    /* ============================================
+       PREVENT KEYBOARD SHORTCUTS
+       ============================================ */
+    document.addEventListener('keydown', (e) => {
+      if (!prankStarted) return;
+      // Block F5, Ctrl+R, Ctrl+W, Ctrl+F4, Alt+F4
+      if (
+        e.key === 'F5' ||
+        (e.ctrlKey && e.key === 'r') ||
+        (e.ctrlKey && e.key === 'w') ||
+        (e.ctrlKey && e.key === 'F4') ||
+        (e.altKey && e.key === 'F4') ||
+        e.key === 'Escape'
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        triggerGlitch();
+        addLog('⚠ Exit attempt blocked. Nice try.', 'danger');
+        return false;
+      }
+    }, true);
+
+    /* Prevent right click context menu */
+    document.addEventListener('contextmenu', (e) => {
+      if (prankStarted) {
+        e.preventDefault();
+        return false;
+      }
+    });
+
+    /* ============================================
+       GLITCH EFFECT
+       ============================================ */
+    function triggerGlitch() {
+      glitchOverlay.classList.add('active');
+      setTimeout(() => glitchOverlay.classList.remove('active'), 200);
+    }
+
+    /* ============================================
+       LOG MESSAGE HELPERS
+       ============================================ */
+    function addLog(text, type = 'status') {
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      line.innerHTML = `<span class="prefix">&gt;</span> ${text}`;
+      logArea.appendChild(line);
+      logArea.scrollTop = logArea.scrollHeight;
+    }
+
+    /* ============================================
+       PROGRESS UPDATE
+       ============================================ */
+    function setProgress(pct) {
+      currentProgress = Math.min(pct, 100);
+      progressBar.style.width = currentProgress + '%';
+      progressText.textContent = Math.round(currentProgress) + '%';
+    }
+
+    /* ============================================
+       FAKE POPUP SYSTEM
+       ============================================ */
+    const popupMessages = [
+      { title: '⚠ WARNING', text: 'Unauthorized access to media storage detected. Files are being indexed...' },
+      { title: '🔴 ALERT', text: 'Contacts list exported. 347 entries found and processed.' },
+      { title: '⛔ CRITICAL', text: 'GPS location data has been transmitted to external server.' },
+      { title: '🚨 BREACH', text: 'Saved passwords decrypted. Browser data compromised.' },
+      { title: '📸 NOTICE', text: 'Front camera snapshot captured and uploaded successfully.' },
+      { title: '💀 DANGER', text: 'Device root access obtained. Full system control established.' },
+    ];
+
+    function showFakePopup() {
+      if (popupsShown >= CONFIG.popupCount) return;
+      popupsShown++;
+
+      const msg = popupMessages[Math.floor(Math.random() * popupMessages.length)];
+      const popup = document.createElement('div');
+      popup.className = 'fake-popup';
+      popup.innerHTML = `
+        <h3>${msg.title}</h3>
+        <p>${msg.text}</p>
+        <button class="close-btn" onclick="this.parentElement.remove()">DISMISS</button>
+      `;
+      document.body.appendChild(popup);
+      vibrate();
+
+      // Auto dismiss after 3.5 seconds
+      setTimeout(() => {
+        if (popup.parentElement) popup.remove();
+      }, 3500);
+    }
+
+    /* ============================================
+       RANDOM STATUS BAR UPDATES
+       ============================================ */
+    function randomizeStatusBar() {
+      const ips = ['192.168.█.███', '10.0.█.██', '172.16.█.███', '███.███.█.██'];
+      const statuses = [
+        'ENCRYPTED TUNNEL ACTIVE',
+        'DATA STREAM: LIVE',
+        'PROXY CHAIN: ACTIVE',
+        'TOR NODE: CONNECTED',
+        'VPN: LAYER 3 ACTIVE',
+        'UPLOAD CHANNEL: OPEN',
+      ];
+      $('status-left').textContent = 'IP: ' + ips[Math.floor(Math.random() * ips.length)];
+      $('status-right').textContent = statuses[Math.floor(Math.random() * statuses.length)];
+    }
+
+    /* ============================================
+       MAIN SIMULATION SEQUENCE
+       ============================================ */
+    const simulationSteps = [
+      // Phase 1: Connection
+      { delay: 500,  action: () => addLog('Initializing exploit framework v4.2.1...', 'info') },
+      { delay: 1200, action: () => addLog('Connecting to device...', 'status') },
+      { delay: 900,  action: () => { setProgress(5); addLog('Connection established ✓', 'status'); } },
+      { delay: 700,  action: () => addLog('Bypassing firewall...', 'warning') },
+      { delay: 1500, action: () => { setProgress(10); addLog('Firewall bypassed ✓', 'danger'); triggerGlitch(); } },
+
+      // Phase 2: System Access
+      { delay: 1000, action: () => addLog('Gaining root access...', 'danger') },
+      { delay: 1300, action: () => { setProgress(15); addLog('Root privileges obtained ✓', 'danger'); vibrate(); } },
+      { delay: 800,  action: () => addLog('Scanning device information...', 'status') },
+      { delay: 1000, action: () => { setProgress(20); addLog(`Device: ${navigator.userAgent.substring(0, 35)}...`, 'info'); } },
+      { delay: 600,  action: () => addLog(`Screen: ${screen.width}x${screen.height}`, 'info') },
+      { delay: 500,  action: () => { setProgress(25); addLog('Battery status: Monitoring...', 'info'); } },
+
+      // Phase 3: Data Access
+      { delay: 1000, action: () => addLog('Accessing contacts database...', 'warning') },
+      { delay: 1500, action: () => { setProgress(30); addLog('347 contacts exported ✓', 'danger'); showFakePopup(); } },
+      { delay: 900,  action: () => addLog('Accessing call history...', 'warning') },
+      { delay: 1200, action: () => { setProgress(35); addLog('892 call records extracted ✓', 'danger'); triggerGlitch(); } },
+
+      // Phase 4: Chat Access
+      { delay: 1100, action: () => addLog('Accessing saved messages...', 'danger') },
+      { delay: 800,  action: () => { setProgress(40); addLog('Chat databases located ✓', 'danger'); } },
+      { delay: 600,  action: () => addLog('Decrypting message databases...', 'warning') },
+      { delay: 2000, action: () => { setProgress(45); addLog('Decryption complete — 14,291 messages ✓', 'danger'); showFakePopup(); } },
+      { delay: 700,  action: () => addLog('Reading deleted messages...', 'danger') },
+      { delay: 1500, action: () => { setProgress(50); addLog('Deleted messages recovered ✓', 'danger'); vibrate(); } },
+
+      // Phase 5: Gallery & Media
+      { delay: 800,  action: () => addLog('Scanning photo gallery...', 'warning') },
+      { delay: 1500, action: () => { setProgress(55); addLog('2,341 photos indexed ✓', 'danger'); triggerGlitch(); vibrate(); } },
+      { delay: 800,  action: () => addLog('Scanning video files...', 'warning') },
+      { delay: 1200, action: () => { setProgress(60); addLog('187 videos found ✓', 'danger'); } },
+      { delay: 700,  action: () => { addLog('⚠ Private content flagged...', 'danger'); showFakePopup(); } },
+      { delay: 1000, action: () => addLog('Screenshots folder accessed...', 'warning') },
+      { delay: 800,  action: () => { setProgress(65); addLog('483 screenshots copied ✓', 'danger'); } },
+
+      // Phase 6: Passwords & Browser
+      { delay: 1000, action: () => addLog('Extracting saved passwords...', 'danger') },
+      { delay: 1500, action: () => { setProgress(70); addLog('23 passwords decrypted ✓', 'danger'); triggerGlitch(); } },
+      { delay: 800,  action: () => addLog('Dumping browser history...', 'warning') },
+      { delay: 1200, action: () => { setProgress(75); addLog('Browser data collected ✓', 'danger'); vibrate(); } },
+
+      // Phase 7: Upload
+      { delay: 1000, action: () => { addLog('Compressing all stolen data...', 'info'); } },
+      { delay: 1500, action: () => addLog('Archive size: 4.7 GB', 'info') },
+      { delay: 800,  action: () => { setProgress(80); addLog('Uploading to remote server...', 'danger'); showFakePopup(); } },
+      { delay: 1200, action: () => { setProgress(84); addLog('Upload speed: 12.4 MB/s', 'info'); triggerGlitch(); } },
+      { delay: 1000, action: () => { setProgress(88); addLog('Upload: 45% complete...', 'warning'); } },
+      { delay: 1200, action: () => { setProgress(92); addLog('Upload: 78% complete...', 'warning'); vibrate(); } },
+      { delay: 1000, action: () => { setProgress(96); addLog('Upload: 96% complete...', 'danger'); showFakePopup(); } },
+      { delay: 1000, action: () => { setProgress(98); addLog('Upload finalizing...', 'danger'); triggerGlitch(); } },
+
+      // Phase 8: Finalize
+      { delay: 800,  action: () => addLog('Erasing forensic traces...', 'status') },
+      { delay: 1000, action: () => { addLog('Installing persistent backdoor...', 'danger'); } },
+      { delay: 1200, action: () => addLog('Backdoor active on port 4444 ✓', 'danger') },
+      { delay: 800,  action: () => { setProgress(100); addLog('★ ALL DATA SUCCESSFULLY STOLEN ★', 'danger'); triggerGlitch(); vibrate(); } },
+
+      // Phase 9: Scary final messages
+      { delay: 1500, action: () => addLog('', 'status') },
+      { delay: 600,  action: () => addLog('Everything has been copied.', 'danger') },
+      { delay: 800,  action: () => addLog('Photos. Messages. Passwords. Everything.', 'danger') },
+      { delay: 1000, action: () => addLog('There is no way to undo this...', 'danger') },
+      { delay: 1500, action: () => addLog('Or is there...? 😏', 'info') },
+
+      // Phase 10: REVEAL!
+      { delay: 2500, action: () => showReveal() },
+    ];
+
+    /* ============================================
+       RUN SIMULATION STEPS SEQUENTIALLY
+       ============================================ */
+    async function runSimulation() {
+      for (const step of simulationSteps) {
+        await new Promise(resolve => setTimeout(resolve, step.delay));
+        await step.action();
+      }
+    }
+
+    /* ============================================
+       REVEAL – Stop everything, show prank
+       ============================================ */
+    function showReveal() {
+      prankStarted = false;
+
+      // Stop all effects
+      stopAlarm();
+      if (glitchTimer) clearInterval(glitchTimer);
+      if (navigator.vibrate) navigator.vibrate(0);
+      window.onbeforeunload = null;
+
+      // Remove popups
+      document.querySelectorAll('.fake-popup').forEach(p => p.remove());
+
+      // Hide everything
+      simScreen.style.display = 'none';
+      cameraInd.style.display = 'none';
+      statusBar.style.display = 'none';
+
+      // Matrix rain for reveal
+      for (let i = 0; i < 15; i++) {
+        const col = document.createElement('div');
+        col.className = 'matrix-column';
+        col.style.left = (Math.random() * 100) + '%';
+        col.style.animationDuration = (2 + Math.random() * 3) + 's';
+        col.style.animationDelay = (Math.random() * 2) + 's';
+        col.textContent = Array.from({ length: 20 }, () =>
+          String.fromCharCode(0x30A0 + Math.random() * 96)
+        ).join('');
+        document.body.appendChild(col);
+      }
+
+      revealScreen.style.display = 'flex';
+
+      // Happy vibration
+      if (navigator.vibrate) {
+        navigator.vibrate([100, 50, 100, 50, 100, 50, 300]);
+      }
+
+      // Exit fullscreen
+      setTimeout(exitFullscreen, 1500);
+    }
+
+    /* ============================================
+       START – Triggered by the "Play Now" button
+       ============================================ */
+    function startPrank() {
+      // 1. Show loading screen (looks normal)
+      startScreen.style.display = 'none';
+      loadingScreen.style.display = 'flex';
+
+      // 2. Enter fullscreen right away (user just clicked, so gesture is fresh)
+      enterFullscreen();
+
+      // 3. After short "loading", switch to hacker mode
+      setTimeout(() => {
+        loadingScreen.style.display = 'none';
+        document.body.classList.add('prank-active');
+        document.body.style.background = '#000';
+
+        prankStarted = true;
+
+        // Setup exit prevention
+        setupUnloadWarning();
+
+        // Start alarm
+        startAlarm();
+
+        // Start vibration
+        vibrateLoop();
+
+        // Show hacker UI
+        simScreen.style.display = 'flex';
+        cameraInd.style.display = 'flex';
+        statusBar.style.display = 'flex';
+
+        // Periodic glitch
+        glitchTimer = setInterval(triggerGlitch, CONFIG.glitchInterval);
+
+        // Status bar updates
+        setInterval(randomizeStatusBar, 3000);
+
+        // Run simulation
+        runSimulation();
+      }, 2000); // 2s fake loading
+    }
+
+    /* ============================================
+       EVENT: Start button click
+       ============================================ */
+    $('start-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      startPrank();
+    });
+
+    $('start-btn').addEventListener('touchend', (e) => {
+      e.preventDefault();
+      startPrank();
+    }, { passive: false });
+  </script>
+</body>
+</html>
